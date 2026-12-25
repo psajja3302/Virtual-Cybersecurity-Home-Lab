@@ -11,7 +11,7 @@ The original environment used Oracle VirtualBox. Enable hardware virtualization 
 
 ## Kali Linux
 
-Create a Linux VM using the Kali installer, configure the internal adapter, and complete the graphical installation. The original notes describe guided disk partitioning and installation of GRUB. Start pfSense before verifying the assigned address using `ip a`.
+Create a Linux VM using the Kali installer, configure the internal adapter, and complete the graphical installation. Use guided disk partitioning and install GRUB. Start pfSense before verifying the assigned address using `ip a`.
 
 ## Metasploitable 2
 
