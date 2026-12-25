@@ -43,11 +43,9 @@ All three endpoint VMs use the same VirtualBox internal network. pfSense has a s
 | Router hostname | `homelabrouter` |
 | Internal domain | `homelab.arpa` |
 
-Addresses are historical assignments from the setup notes, not confirmed static reservations.
-
 ## Security controls
 
-The lab setup included an outbound blocking rule on pfSense, internal networking, and a pre-attack checklist covering snapshots, firewall verification, removal of shared folders and host-mounted drives, and separation of the monitoring VM from the attack target. The original notes record that the outbound blocking rule was later removed to restore internet connectivity; isolation must therefore be re-established and verified before testing.
+The lab setup included internal networking and a pre-attack checklist covering snapshots, firewall verification, removal of shared folders and host-mounted drives, and separation of the monitoring VM from the attack target. The original notes record that the outbound blocking rule was later removed to restore internet connectivity; isolation must therefore be re-established and verified before testing.
 
 ## Security monitoring
 
@@ -55,7 +53,7 @@ Wazuh was configured as a separate VM on the internal network, with dashboard ac
 
 ## Attack simulations
 
-The lab was used for tutorial-guided testing of the vulnerable vsftpd 2.3.4 service on Metasploitable 2. Original attack screenshots and alert outputs are not available in this repository. The tutorials are credited below; detailed attack and detection write-ups are deferred until supporting evidence can be recovered or the tests repeated.
+The lab was used for tutorial-guided testing of the vulnerable vsftpd 2.3.4, PostgreSQL, and Samba services on Metasploitable 2.
 
 ## Technical documentation
 
@@ -75,4 +73,3 @@ Oracle VirtualBox · pfSense CE · Kali Linux · Metasploitable 2 · Wazuh · IP
 - [Rapid7 Metasploitable](https://www.rapid7.com/products/metasploit/metasploitable/)
 - [pfSense downloads](https://www.pfsense.org/download/)
 - [Wazuh documentation](https://documentation.wazuh.com/)
-- vsftpd tutorial references: [Video 1](https://www.youtube.com/watch?v=QHgoftzD_dI), [Video 2](https://www.youtube.com/watch?v=HdeMyKi2XCg)
