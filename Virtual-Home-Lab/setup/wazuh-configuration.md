@@ -194,7 +194,7 @@ location: "192.168.67.68" AND full_log: *postgres*
 
 I successfully verified that PostgreSQL startup events, database connections, authentication activity, disconnections, and exploitation-related errors were collected and indexed by Wazuh.
 
-For the attack investigation and supporting evidence, refer to [PostgreSQL Exploitation](../attacks/postgresql.md).
+For the attack investigation and supporting evidence, refer to [PostgreSQL Exploitation](../attacks/PostgreSQL.md).
 
 ## 9. Configure Samba Logging
 
