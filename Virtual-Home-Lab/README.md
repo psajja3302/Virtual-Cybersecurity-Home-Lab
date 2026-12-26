@@ -7,7 +7,7 @@ A personal cybersecurity lab built in Oracle VirtualBox to practice network secu
 ## Project highlights
 
 - Configured four virtual machines and a dedicated internal IPv4 network.
-- Configured pfSense WAN/LAN interfaces, DHCP addressing, and outbound traffic restrictions.
+- Configured pfSense WAN/LAN interfaces and DHCP addressing
 - Established a controlled environment for testing vulnerable services using Kali Linux.
 - Set up a separate Wazuh manager and documented internal dashboard access.
 - Documented pre-attack safety checks, VM snapshots, and host-sharing restrictions.
@@ -23,7 +23,7 @@ flowchart TD
     LAN --- W[Wazuh - 192.168.67.69]
 ```
 
-All three endpoint VMs use the same VirtualBox internal network. pfSense has a separate NAT-facing WAN adapter and an internal LAN adapter. This topology separates the virtual lab from direct attachment to the physical LAN, but outbound connectivity depends on firewall configuration. Traffic between endpoints on the same subnet does not necessarily traverse pfSense.
+All three endpoint VMs use the same VirtualBox internal network. pfSense has a separate NAT-facing WAN adapter and an internal LAN adapter. This topology separates the virtual lab from direct attachment to the physical LAN, but outbound connectivity can be restricted depending on firewall configuration.
 
 ## Network configuration
 
@@ -45,11 +45,11 @@ All three endpoint VMs use the same VirtualBox internal network. pfSense has a s
 
 ## Security controls
 
-The lab setup included internal networking and a pre-attack checklist covering snapshots, firewall verification, removal of shared folders and host-mounted drives, and separation of the monitoring VM from the attack target. The original notes record that the outbound blocking rule was later removed to restore internet connectivity; isolation must therefore be re-established and verified before testing.
+The lab setup included internal networking and a pre-attack checklist covering snapshots, firewall verification, removal of shared folders and host-mounted drives, and separation of the monitoring VM from the attack target. 
 
 ## Security monitoring
 
-Wazuh was configured as a separate VM on the internal network, with dashboard access from Kali Linux. This provides a foundation for centralized security monitoring and investigation. Endpoint log forwarding, custom detection rules, and historical alert evidence are not included in the surviving setup documentation.
+Wazuh was configured as a separate VM on the internal network, with dashboard access from Kali Linux. This provides a foundation for centralized security monitoring and investigation. Endpoint log forwarding, custom detection rules, and historical alert evidence are included in respective attack markdown files.
 
 ## Attack simulations
 
