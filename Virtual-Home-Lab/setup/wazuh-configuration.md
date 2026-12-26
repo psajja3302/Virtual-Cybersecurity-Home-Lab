@@ -145,13 +145,156 @@ For investigations, I used Discover with a restricted time range and the `full_l
 
 Raw archives also contain routine Wazuh server and dashboard activity. An IP address or generic keyword alone can match unrelated events, so I distinguish relevant host events from background activity using the event contents and source fields. I use Threat Hunting to review rule-generated alerts separately.
 
+## 8. Configure PostgreSQL Logging
+
+PostgreSQL initially wrote its events to dedicated local log files, preventing Wazuh from collecting relevant database activity through syslog.
+
+On Metasploitable, back up and edit the PostgreSQL configuration:
+
+```bash
+sudo cp /etc/postgresql/8.3/main/postgresql.conf /etc/postgresql/8.3/main/postgresql.conf.bak
+sudo nano /etc/postgresql/8.3/main/postgresql.conf
+```
+
+Configure the following settings:
+
+```ini
+log_destination = 'stderr,syslog'
+syslog_facility = 'LOCAL0'
+syslog_ident = 'postgres'
+log_connections = on
+log_disconnections = on
+```
+
+| Setting | Purpose |
+| --- | --- |
+| `log_destination` | Retains local logging and enables syslog output |
+| `syslog_facility` | Assigns a syslog facility to PostgreSQL events |
+| `syslog_ident` | Identifies PostgreSQL-generated messages |
+| `log_connections` | Records incoming database connections |
+| `log_disconnections` | Records database session termination |
+
+Restart PostgreSQL:
+
+```bash
+sudo /etc/init.d/postgresql-8.3 restart
+```
+
+Verify that PostgreSQL events are being written to syslog:
+
+```bash
+sudo grep -i postgres /var/log/syslog
+```
+
+In Wazuh Discover, select `wazuh-archives-*` and search:
+
+```text
+location: "192.168.67.68" AND full_log: *postgres*
+```
+
+I successfully verified that PostgreSQL startup events, database connections, authentication activity, disconnections, and exploitation-related errors were collected and indexed by Wazuh.
+
+For the attack investigation and supporting evidence, refer to [PostgreSQL Exploitation](../attacks/postgresql.md).
+
+## 9. Configure Samba Logging
+
+Samba initially maintained dedicated local log files with minimal syslog output. I modified its logging configuration to increase visibility into service activity.
+
+On Metasploitable, back up and edit the Samba configuration:
+
+```bash
+sudo cp /etc/samba/smb.conf /etc/samba/smb.conf.bak
+sudo nano /etc/samba/smb.conf
+```
+
+Under the existing `[global]` section, configure the following settings:
+
+```ini
+syslog = 3
+syslog only = no
+log level = 2
+```
+
+| Setting | Purpose |
+| --- | --- |
+| `syslog` | Increases logging coverage through syslog |
+| `syslog only` | Retains dedicated local Samba logs |
+| `log level` | Increases service logging verbosity |
+
+Validate the configuration and restart Samba:
+
+```bash
+sudo testparm -s
+sudo /etc/init.d/samba restart
+```
+
+In Wazuh Discover, select `wazuh-archives-*` and search:
+
+```text
+location: "192.168.67.68" AND full_log: *smbd*
+```
+
+Following the configuration changes, I observed 18 Samba events in Wazuh, including service initialization and network interface information. This confirmed successful centralized collection of Samba service logs. However, exploitation-specific events were not identified.
+
+For additional findings, refer to [Samba Exploitation](../attacks/samba.md).
+
+## 10. Verify Time Synchronization
+
+During the PostgreSQL investigation, I identified that Metasploitable's system clock was around 3 hours and 33 minutes behind Kali and Wazuh. This introduced difficulties when correlating events across the machines.
+
+Check the system time on each VM:
+
+```bash
+date
+```
+
+Account for differences in displayed time zones, such as EST and UTC, before determining whether the clocks are synchronized.
+
+I manually corrected Metasploitable's system clock using:
+
+```bash
+sudo date -s "YYYY-MM-DD HH:MM:SS"
+```
+
+Replace the placeholder with the current date and time in Metasploitable's configured time zone.
+
+After correcting the clock, I generated a test syslog message:
+
+```bash
+logger "LAB_TIME_SYNC_TEST"
+```
+
+In Wazuh Discover, search:
+
+```text
+full_log: "LAB_TIME_SYNC_TEST"
+```
+
+I successfully verified that the test event appeared in Wazuh with the corrected timestamp. Subsequent PostgreSQL and Samba events also displayed consistent timestamps.
+
+This was a manual clock correction rather than a permanent NTP synchronization configuration.
+
 ## Results and Limitations
 
-The completed pipeline successfully collects and indexes Metasploitable system and authentication events:
+The completed pipeline successfully collects and indexes Metasploitable system, authentication, and supported application logs:
 
 **Metasploitable → Syslog → Wazuh Manager → Filebeat → Wazuh Indexer → Dashboard**
 
-This configuration provides centralized host log visibility, not comprehensive network monitoring. Archive indexing increases storage usage and does not automatically eliminate unrelated events. UDP syslog is unencrypted and is used here within the controlled lab network. The configured IP addresses must remain consistent with the listener and forwarding settings.
+### Logging Coverage
+
+| Log Source | Centralized Collection | Observed Activity |
+| --- | --- | --- |
+| System logs | Verified | System events, DHCP activity, test messages |
+| Authentication logs | Verified | Authentication failures, sudo activity, PAM sessions |
+| vsftpd | Unconfirmed | FTP connections identified in local logs |
+| PostgreSQL | Verified | Database connections, authentication, exploitation-related errors |
+| Samba | Verified | Service startup and initialization events |
+
+This configuration provides centralized host log visibility, not comprehensive network monitoring. Successful log collection does not guarantee that every exploitation attempt will generate identifiable telemetry or a security alert.
+
+Archive indexing increases storage usage and does not automatically eliminate unrelated events. UDP syslog is unencrypted and is used here within the controlled lab network. The configured IP addresses must remain consistent with the listener and forwarding settings.
+
+No custom detection rules were implemented as part of this configuration.
 
 ## Reference
 
